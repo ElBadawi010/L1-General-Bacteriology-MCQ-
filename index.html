@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Bacteriology Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Medical Exam</h3>
+        <p>30 Hard MCQs | Clinical Cases Included</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // AI INSTRUCTIONS: FILL THIS ARRAY WITH 30 QUESTIONS
+    // Explanation MUST be in Egyptian Arabic + English Terms + [Page No]
+    // ==========================================
+    const quizTitle = "L1: Introduction to Medical Microbiology"; 
+
+    const mcqQuestions = [
+        {
+            question: "A medical student is observing a bacterial slide under an electron microscope. They notice the genetic material is a single circular chromosome without a surrounding nuclear membrane. This organism is classified as:",
+            options: ["Eukaryote", "Prokaryote", "Virus", "Fungi"],
+            correct: 1,
+            explanation: "لأن أهم فرق بين الـ Prokaryotes (زي البكتيريا) والـ Eukaryotes هو غياب الـ Nuclear membrane، والـ Chromosome بيكون One copy (Haploid). [Page: 6]"
+        },
+        {
+            question: "Regarding bacterial ribosome structure, which of the following is correct?",
+            options: ["It is 80S in size", "It is absent in viable bacteria", "It is 70S in size", "It is bound to the nuclear membrane"],
+            correct: 2,
+            explanation: "الـ Ribosomes في البكتيريا (Prokaryotes) بتكون 70S، لكن في الـ Eukaryotes (زي الإنسان والفطريات) بتكون 80S. [Page: 6]"
+        },
+        {
+            question: "A lab technician measures the size of a Staphylococcus cell. The appropriate unit of measurement for bacteria is:",
+            options: ["Millimeter (mm)", "Nanometer (nm)", "Micron (µm)", "Angstrom (Å)"],
+            correct: 2,
+            explanation: "حجم البكتيريا بيتقاس دايماً بالـ Micron (µm)، اللي هو 1/1000 من المليمتر. الفيروسات هي اللي بتتقاس بالـ Nanometer. [Page: 9]"
+        },
+        {
+            question: "Clinical Case: A patient has a wound infection. The lab report describes 'Gram-positive cocci arranged in clusters'. This description is consistent with:",
+            options: ["Streptococci", "Staphylococci", "Diphtheria bacilli", "Spirochetes"],
+            correct: 1,
+            explanation: "الـ Staphylococci هي اللي شكلها Cocci (spherical) وبتتجمع في Clusters (زي عنقود العنب)، وده مثال مشهور جداً. [Page: 10]"
+        },
+        {
+            question: "The bacterial cell wall backbone is composed of alternating units of:",
+            options: ["Lipid A and Polysaccharide", "N-acetyl-glucosamine (NAG) and N-acetyl-muramic acid (NAM)", "Teichoic acid and Lipoteichoic acid", "Polypeptides and Phospholipids"],
+            correct: 1,
+            explanation: "الـ Peptidoglycan (Mucopeptide) بيتكون من Backbone عبارة عن تبادل بين الـ NAG والـ NAM. [Page: 15]"
+        },
+        {
+            question: "A key structural difference between Gram-positive and Gram-negative bacteria is the presence of Teichoic acid in:",
+            options: ["Gram-negative bacteria only", "Gram-positive bacteria only", "Both Gram-positive and Gram-negative", "Mycoplasma only"],
+            correct: 1,
+            explanation: "الـ Teichoic acid ده علامة مميزة جداً (Special component) موجودة بس في الـ Gram Positive Cell wall. [Page: 17]"
+        },
+        {
+            question: "Which component of the Gram-negative cell wall is responsible for Endotoxin activity (toxicity)?",
+            options: ["Polysaccharide O Antigen", "Lipid A", "Porin proteins", "Peptidoglycan"],
+            correct: 1,
+            explanation: "الـ Outer membrane في الجرام نيجاتيف فيه Lipopolysaccharide (LPS)، الجزء اللي اسمه Lipid A هو ده الـ Endotoxin. [Page: 17]"
+        },
+        {
+            question: "Clinical Scenario: A doctor suspects Tuberculosis (TB) in a patient with chronic cough. Why is the Gram stain NOT useful for identifying Mycobacterium tuberculosis?",
+            options: ["It has no cell wall", "It is too small to be seen", "It has a high lipid content (Mycolic acid) requiring Ziehl-Neelsen stain", "It is a virus"],
+            correct: 2,
+            explanation: "الـ TB bacteria مش بتتصبع بالجرام العادي عشان جدارها فيه دهون كتير، فلازم نستخدم صبغة خاصة اسمها Ziehl-Neelsen stain. [Page: 12]"
+        },
+        {
+            question: "The Periplasmic space in Gram-negative bacteria contains:",
+            options: ["Teichoic acids", "Hydrolytic enzymes and Penicillinase", "Mitochondria", "Ribosomes"],
+            correct: 1,
+            explanation: "الـ Periplasmic space ده فراغ موجود بين الـ Cytoplasmic membrane والـ Outer membrane في الـ Gram Negative، ومهم جداً عشان فيه إنزيمات زي الـ Penicillinase اللي بيكسر المضادات الحيوية. [Page: 17]"
+        },
+        {
+            question: "Which bacterial structure is primarily responsible for protection against phagocytosis by white blood cells?",
+            options: ["Flagella", "Fimbriae", "Capsule", "Mesosome"],
+            correct: 2,
+            explanation: "الـ Capsule وظيفتها الأساسية إنها تحمي البكتيريا من الـ Phagocytosis (البلعمة) اللي بتعملها خلايا المناعة. [Page: 26]"
+        },
+        {
+            question: "Most bacterial capsules are composed of polysaccharides, EXCEPT for Bacillus anthracis, which has a capsule made of:",
+            options: ["Lipids", "Polypeptide", "Peptidoglycan", "Teichoic acid"],
+            correct: 1,
+            explanation: "دي معلومة مهمة جداً وموضع سؤال: كل الكبسولات Polysaccharide ما عدا الـ Anthrax الكبسولة بتاعته Polypeptide. [Page: 24]"
+        },
+        {
+            question: "The specific protein that makes up the bacterial flagella is called:",
+            options: ["Pilina", "Flagellin", "Tubulin", "Keratin"],
+            correct: 1,
+            explanation: "الخيوط بتاعة الـ Flagella معمولة من بروتين اسمه Flagellin، وهو ده اللي بيخليها تتحرك (Contractile protein). [Page: 27]"
+        },
+        {
+            question: "A bacterium described as 'Peritrichous' has flagella arranged:",
+            options: ["At one pole only", "A tuft at one pole", "At both poles", "All over the bacterial surface"],
+            correct: 3,
+            explanation: "كلمة Peritrichous معناها إن الـ Flagella محاوطة البكتيريا من كل اتجاه (All over). [Page: 28]"
+        },
+        {
+            question: "Functionally, 'Sex Pili' are involved in:",
+            options: ["Motility", "Attachment to host tissues", "Conjugation (DNA transfer)", "Protection against drying"],
+            correct: 2,
+            explanation: "الـ Sex pili وظيفتها الـ Conjugation، يعني بتنقل الـ DNA من بكتيريا للتانية، عكس الـ Ordinary pili اللي بتستخدم في الـ Attachment. [Page: 35]"
+        },
+        {
+            question: "The bacterial cytoplasmic membrane differs from eukaryotic membranes because it generally lacks:",
+            options: ["Proteins", "Phospholipids", "Sterols", "Enzymes"],
+            correct: 2,
+            explanation: "غشاء البكتيريا (Cytoplasmic membrane) مفيهوش Sterols (زي الكوليسترول) اللي موجود في خلايا الإنسان، ماعدا الـ Mycoplasma. [Page: 22]"
+        },
+        {
+            question: "Which structure acts as the site for oxidative phosphorylation and electron transport in bacteria?",
+            options: ["Mitochondria", "Cytoplasmic membrane", "Ribosomes", "Cell wall"],
+            correct: 1,
+            explanation: "البكتيريا معندهاش Mitochondria، فسبحان الله الـ Cytoplasmic membrane هو اللي بيقوم بنفس الدور في إنتاج الطاقة (Electron transport). [Page: 23]"
+        },
+        {
+            question: "The bacterial nucleoid consists of:",
+            options: ["Diploid chromosomes with histones", "Single circular double-stranded DNA without nuclear membrane", "DNA surrounded by a nuclear envelope", "RNA only"],
+            correct: 1,
+            explanation: "الـ Nucleoid في البكتيريا عبارة عن Single circular chromosome، و DNA double-stranded، ومفيش nuclear membrane ولا histones. [Page: 30]"
+        },
+        {
+            question: "Fimbriae (Ordinary Pili) represent a virulence factor because they help in:",
+            options: ["Toxin production", "Motility", "Colonization and adhesion to host cells", "Resisting antibiotics"],
+            correct: 2,
+            explanation: "الـ Pili العادية مهمة جداً للـ Adherence (الالتصاق) بخلايا الجسم، وده أول خطوة في العدوى (Colonization). [Page: 35]"
+        },
+        {
+            question: "The 'H-antigen' refers to which bacterial structure?",
+            options: ["Capsule", "Cell Wall", "Flagella", "Somatic antigen"],
+            correct: 2,
+            explanation: "الـ Flagella بنسميها H-antigen، لكن الـ Cell wall (Somatic) بنسميه O-antigen، والكبسولة K-antigen. [Page: 29]"
+        },
+        {
+            question: "A slime layer differs from a capsule in that the slime layer is:",
+            options: ["More condensed and well-defined", "Composed of proteins only", "Loosely adherent and non-uniform", "Essential for cell division"],
+            correct: 2,
+            explanation: "الفرق إن الـ Capsule بتكون Condensed وماسكة جامد، لكن الـ Slime layer بتكون Loosely adherent (سايبة) ومش منتظمة. [Page: 25]"
+        },
+        {
+            question: "Mesosomes are invaginations of the cytoplasmic membrane that play a role in:",
+            options: ["Protein synthesis", "Cell division and secretion", "Motility", "Adhesion"],
+            correct: 1,
+            explanation: "الـ Mesosomes دي انبعاجات للداخل في الغشاء، ووظيفتها المساعدة في انقسام الخلية (Cell division) وإفراز الإنزيمات. [Page: 20]"
+        },
+        {
+            question: "In Gram-positive bacteria, the peptidoglycan layer represents approximately what percentage of the cell wall?",
+            options: ["5-10%", "20%", "50%", "100%"],
+            correct: 2,
+            explanation: "في الـ Gram Positive، طبقة الـ Peptidoglycan بتكون سميكة جداً وبتمثل حوالي 50% من الجدار، عكس الجرام نيجاتيف (5-10% بس). [Page: 17]"
+        },
+        {
+            question: "Plasmids are best described as:",
+            options: ["Essential chromosomal DNA", "Extrachromosomal circular DNA", "Viral DNA inside bacteria", "RNA fragments"],
+            correct: 1,
+            explanation: "الـ Plasmids دي DNA زيادة (Extra-chromosomal) ومش أساسي لحياة البكتيريا، بس بيديها صفات زيادة زي مقاومة المضادات الحيوية. [Page: 31]"
+        },
+        {
+            question: "Which of the following organisms is characterized by having 'Sterols' in its cell membrane?",
+            options: ["E. coli", "Staphylococcus aureus", "Mycoplasma", "Clostridium"],
+            correct: 2,
+            explanation: "معلومة ضمنية ومهمة: الـ Mycoplasma هي البكتيريا الوحيدة اللي مفيهاش Cell wall، عشان كده الغشاء بتاعها فيه Sterols عشان يقويها. (مستنتجة من سياق الـ Cell membrane structure). [Page: 22]"
+        },
+        {
+            question: "Which structure determines the shape of the bacterial cell?",
+            options: ["Cell membrane", "Capsule", "Cell wall", "Cytoplasm"],
+            correct: 2,
+            explanation: "وظيفة الـ Cell wall الأساسية هي الحفاظ على شكل الخلية (Preservation of shape) وحمايتها من الضغط الأسموزي. [Page: 19]"
+        },
+        {
+            question: "Penicillin acts on bacteria by:",
+            options: ["Inhibiting protein synthesis", "Inhibiting cell wall synthesis", "Damaging the cell membrane", "Inhibiting DNA replication"],
+            correct: 1,
+            explanation: "البنسلين بيشتغل على الـ Cell wall، وبيمنع تكوينه، وعشان كده هو فعال جداً ضد البكتيريا اللي بتنقسم. [Page: 20]"
+        },
+        {
+            question: "The arrangement of flagella where there is a tuft of flagella at one pole is called:",
+            options: ["Monotrichous", "Amphitrichous", "Lophotrichous", "Peritrichous"],
+            correct: 2,
+            explanation: "لو فيه خصلة (Tuft) من الأسواط في ناحية واحدة بس، بنسميها Lophotrichous. [Page: 28]"
+        },
+        {
+            question: "Polysaccharide O antigen is a major surface antigen found in:",
+            options: ["Gram-positive bacteria", "Gram-negative bacteria", "Viruses", "Spores"],
+            correct: 1,
+            explanation: "الـ Somatic O Antigen ده جزء من الـ Lipopolysaccharide (LPS) اللي موجود بس في الـ Gram Negative Bacteria. [Page: 19]"
+        },
+        {
+            question: "Which of the following is NOT a function of the bacterial cell wall?",
+            options: ["Protection against osmotic pressure", "Determine cell shape", "Selective permeability", "Staining reaction"],
+            correct: 2,
+            explanation: "الـ Cell wall وظيفته الحماية والشكل، لكن الـ Permeability (النفاذية الاختيارية) دي وظيفة الـ Cytoplasmic membrane. الجدار بيكون Non-selectively permeable. [Page: 20]"
+        },
+        {
+            question: "Clinical Case: A patient has a fever. Blood cultures show bacteria. The virulence of these bacteria is likely enhanced if they possess:",
+            options: ["Ribosomes", "Capsule", "Mesosomes", "Inclusion bodies"],
+            correct: 1,
+            explanation: "وجود الـ Capsule بيزود الـ Virulence (شراسة البكتيريا) جداً، لأنه بيمنع كرات الدم البيضاء إنها تهاجمها. [Page: 26]"
+        }
+    ];
+    // ==========================================
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; 
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
